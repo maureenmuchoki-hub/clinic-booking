@@ -18,7 +18,7 @@
 - **Reschedule updates the row in one transaction**, so a failed move keeps the original. Trade-off: previous times are not recorded; an audit table would fix that.
 - **Times** are stored as UTC and returned in Africa/Nairobi time. A time sent without an offset is read as Nairobi time.
 
-**Assumptions:** bookings need 1 hour notice; one shift per day; seeded hours are Monday to Friday; past appointments cannot be changed.
+**Assumptions:** bookings need 1 hour notice; one shift per day; seeded hours are Monday to Friday; past appointments cannot be changed. All doctors break for lunch from 13:00 to 14:00, so no bookings are taken then.
 
 **Errors:** 404 unknown record, 409 conflict with current state, 422 invalid input or time.
 
