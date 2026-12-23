@@ -1,5 +1,5 @@
 """Booking rules: slot generation and validation."""
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone  # NEW: added time
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -8,6 +8,7 @@ from .models import WorkingHours
 CLINIC_TZ = ZoneInfo("Africa/Nairobi")
 SLOT = timedelta(minutes=30)
 MIN_NOTICE = timedelta(hours=1)
+LUNCH_START, LUNCH_END = time(13), time(14)  # NEW
 
 
 def now() -> datetime:
@@ -26,7 +27,8 @@ def day_slots(db: Session, doctor_id: int, day: date) -> list[datetime]:
     end = datetime.combine(day, hours.end, CLINIC_TZ)
     slots = []
     while current + SLOT <= end:
-        slots.append(current)
+        if not LUNCH_START <= current.time() < LUNCH_END:  # NEW: skip lunch
+            slots.append(current)
         current += SLOT
     return slots
 

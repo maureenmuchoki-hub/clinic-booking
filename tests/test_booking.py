@@ -33,13 +33,13 @@ def free(client):
 
 
 def test_booking_removes_slot_and_blocks_double_booking(client):
-    assert len(free(client)) == 16
+    assert len(free(client)) == 14
     assert book(client, monday(9)).status_code == 201
     assert monday(9) not in free(client)
     assert book(client, monday(9)).status_code == 409
 
 
-@pytest.mark.parametrize("at", [monday(8), monday(17), monday(9, 15), "2020-01-06T09:00:00+03:00"])
+@pytest.mark.parametrize("at", [monday(8), monday(13), monday(17), monday(9, 15), "2020-01-06T09:00:00+03:00"])
 def test_invalid_times_rejected(client, at):
     assert book(client, at).status_code == 422
 
