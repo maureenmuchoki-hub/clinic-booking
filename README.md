@@ -1,6 +1,6 @@
 # Clinic Booking API
 
-**Live URL:** _add after deploying_ (interactive docs at `/docs`)
+**Live URL:** https://clinic-booking-30f9.onrender.com (interactive docs at `/docs`)
 
 ## 1. System design
 
