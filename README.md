@@ -52,7 +52,7 @@ Note: the free web service sleeps when idle (first request is slow) and the free
 
 ## AI reflection
 
-1. **What AI was used for:** I used Claude across all four sections: design, code, tests, pipeline, deployment guidance and this reflection. I set up GitHub and Render, applied later changes, ran the tests and tested the live app.
-2. **A suggestion that improved the work:** a partial unique index so the database blocks double bookings, where a code check alone could let two simultaneous requests pass. My prompt was general: I uploaded the assessment and asked for help passing it.
-3. **Something incomplete, and the fix:** while testing live, I saw the 409 response marked "Undocumented". I fixed it by applying Claude's change, which declares the 404 and 409 responses on the appointments router.
-4. **Two decisions made without AI:** (a) The clinic opens on weekends and holidays, because patients may need care on any day. (b) Cancellations need 10 minutes notice, so the clinic knows before the slot starts. Claude helped implement both.
+1. **What AI was used for:** I used Claude across all four sections: design, code, tests, pipeline, deployment guidance, it did most of the drafting. I set up GitHub and Render, added the deploy secret, applied later changes, ran the tests and tested the live app.
+2. **A suggestion that improved the work:** a partial unique index so the database blocks double bookings, where a code check alone could let two simultaneous requests pass. 
+3. **Something incomplete, and the fix:** during live testing, the 409 response showed as "Undocumented". I applied a change declaring 404 and 409 on the appointments router, and later declared the duplicate-patient 409 too. The first deploy job failed with a blank `curl` argument because the deploy hook secret was empty. I added the secret and re-ran the job.
+4. **Two decisions made without AI:** (a) The clinic opens on weekends and holidays, because patients may need care on any day. (b) Cancellations need 10 minutes notice, so the clinic knows before the slot starts. I trusted my judgement because these are questions about how a clinic should serve patients, not about code. Claude helped implement both.
