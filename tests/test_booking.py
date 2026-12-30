@@ -1,5 +1,5 @@
 import os
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
 
@@ -39,7 +39,8 @@ def test_booking_removes_slot_and_blocks_double_booking(client):
     assert book(client, monday(9)).status_code == 409
 
 
-@pytest.mark.parametrize("at", [monday(8), monday(13), monday(17), monday(9, 15), "2020-01-06T09:00:00+03:00"])
+@pytest.mark.parametrize("at", [monday(8), monday(13), monday(17), monday(9, 15),
+                                "2020-01-06T09:00:00+03:00"])
 def test_invalid_times_rejected(client, at):
     assert book(client, at).status_code == 422
 
@@ -76,3 +77,19 @@ def test_upcoming_sorted(client):
     book(client, monday(9))
     times = [a["starts_at"] for a in client.get("/patients/1/appointments").json()]
     assert times == [monday(9), monday(11)]
+
+
+def test_open_on_weekends(client):
+    saturday = now() + timedelta(days=12 - now().weekday())
+    r = client.get("/doctors/1/availability", params={"date": saturday.date().isoformat()})
+    assert len(r.json()["available_slots"]) == 14
+
+
+def test_cancel_needs_ten_minutes_notice(client, monkeypatch):
+    appt = book(client, monday(9)).json()["id"]
+    url = f"/appointments/{appt}/cancel"
+    fake = datetime.fromisoformat(monday(8, 55))
+    monkeypatch.setattr("app.routers.appointments.now", lambda: fake)
+    assert client.patch(url, json={"reason": "late"}).status_code == 409
+    fake = datetime.fromisoformat(monday(8, 45))
+    assert client.patch(url, json={"reason": "in time"}).status_code == 200

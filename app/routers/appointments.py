@@ -1,3 +1,4 @@
+from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -6,7 +7,11 @@ from ..models import Appointment, Doctor, Patient
 from ..schemas import AppointmentOut, BookIn, CancelIn, RescheduleIn
 from ..slots import now, to_utc, validate_slot
 
-router = APIRouter(prefix="/appointments", tags=["appointments"])
+CANCEL_NOTICE = timedelta(minutes=10)
+
+router = APIRouter(prefix="/appointments", tags=["appointments"],
+                   responses={404: {"description": "Not found"},
+                              409: {"description": "Conflict with current state"}})
 
 
 def save(db: Session):
@@ -45,6 +50,8 @@ def book(body: BookIn, db: Session = Depends(get_db)):
 @router.patch("/{appointment_id}/cancel", response_model=AppointmentOut)
 def cancel(appointment_id: int, body: CancelIn, db: Session = Depends(get_db)):
     appt = get_active(db, appointment_id)
+    if appt.starts_at - to_utc(now()) < CANCEL_NOTICE:
+        raise HTTPException(409, "Cancellations need at least 10 minutes notice")
     appt.status, appt.cancel_reason = "cancelled", body.reason
     save(db)
     return appt
