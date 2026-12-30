@@ -7,7 +7,7 @@ from ..models import Appointment, Doctor, Patient
 from ..schemas import AppointmentOut, BookIn, CancelIn, RescheduleIn
 from ..slots import now, to_utc, validate_slot
 
-CANCEL_NOTICE = timedelta(minutes=10)
+CHANGE_NOTICE = timedelta(minutes=10)
 
 router = APIRouter(prefix="/appointments", tags=["appointments"],
                    responses={404: {"description": "Not found"},
@@ -34,6 +34,11 @@ def get_active(db: Session, appointment_id: int) -> Appointment:
     return appt
 
 
+def require_notice(appt: Appointment):
+    if appt.starts_at - to_utc(now()) < CHANGE_NOTICE:
+        raise HTTPException(409, "Changes need at least 10 minutes notice")
+
+
 @router.post("", status_code=201, response_model=AppointmentOut)
 def book(body: BookIn, db: Session = Depends(get_db)):
     if not db.get(Doctor, body.doctor_id):
@@ -50,8 +55,7 @@ def book(body: BookIn, db: Session = Depends(get_db)):
 @router.patch("/{appointment_id}/cancel", response_model=AppointmentOut)
 def cancel(appointment_id: int, body: CancelIn, db: Session = Depends(get_db)):
     appt = get_active(db, appointment_id)
-    if appt.starts_at - to_utc(now()) < CANCEL_NOTICE:
-        raise HTTPException(409, "Cancellations need at least 10 minutes notice")
+    require_notice(appt)
     appt.status, appt.cancel_reason = "cancelled", body.reason
     save(db)
     return appt
@@ -60,6 +64,7 @@ def cancel(appointment_id: int, body: CancelIn, db: Session = Depends(get_db)):
 @router.patch("/{appointment_id}/reschedule", response_model=AppointmentOut)
 def reschedule(appointment_id: int, body: RescheduleIn, db: Session = Depends(get_db)):
     appt = get_active(db, appointment_id)
+    require_notice(appt)
     starts_at = validate_slot(db, appt.doctor_id, body.starts_at)
     if starts_at == appt.starts_at:
         raise HTTPException(409, "Appointment is already in that slot")

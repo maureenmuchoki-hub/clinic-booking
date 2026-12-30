@@ -1,4 +1,5 @@
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
@@ -93,3 +94,18 @@ def test_cancel_needs_ten_minutes_notice(client, monkeypatch):
     assert client.patch(url, json={"reason": "late"}).status_code == 409
     fake = datetime.fromisoformat(monday(8, 45))
     assert client.patch(url, json={"reason": "in time"}).status_code == 200
+
+
+def test_reschedule_needs_ten_minutes_notice(client, monkeypatch):
+    appt = book(client, monday(9)).json()["id"]
+    fake = datetime.fromisoformat(monday(8, 55))
+    monkeypatch.setattr("app.routers.appointments.now", lambda: fake)
+    r = client.patch(f"/appointments/{appt}/reschedule", json={"starts_at": monday(11)})
+    assert r.status_code == 409
+
+
+def test_simultaneous_bookings_only_one_wins(client):
+    at = monday(9)
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        codes = list(pool.map(lambda _: book(client, at).status_code, range(10)))
+    assert sorted(codes) == [201] + [409] * 9
