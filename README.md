@@ -24,7 +24,7 @@
 
 **Not built, and next for growth:** authentication (at present anyone who knows an ID can cancel or view, so this is not safe for real patient data), Alembic migrations (tables are created at startup), rate limiting, reminders.
 
-## Endpoints
+## 2. Endpoints
 | Method | Path |
 |---|---|
 | GET | `/doctors` |
@@ -35,7 +35,7 @@
 | PATCH | `/appointments/{id}/reschedule` |
 | GET | `/patients/{id}/appointments` |
 
-## Run locally (Windows PowerShell)
+### Run locally (Windows PowerShell)
 ```
 python -m venv .venv
 .venv\Scripts\Activate.ps1
@@ -45,15 +45,19 @@ uvicorn app.main:app --reload
 ```
 Open http://127.0.0.1:8000/docs
 
-## CI/CD
-GitHub Actions runs the tests against PostgreSQL on every pull request. A merge (push) to `main` runs them again and, if they pass, calls the Render deploy hook. Render's own auto-deploy is off.
+## 3. CI/CD
+1. The app and PostgreSQL database run on Render.
+2. GitHub Actions runs the tests against PostgreSQL on every pull request.
+3. Merging into `main` runs the tests again and, if they pass, calls the Render deploy hook.
+4. Render's own auto-deploy is off.
+5. The free web service sleeps when idle, and the free database expires 30 days after creation.
 
-Note: the free web service sleeps when idle (first request is slow) and the free database expires 30 days after creation.
-
-## AI reflection
+## 4. AI reflection
 
 1. **What AI was used for:** I used Claude across all four sections: design, code, tests, pipeline, deployment guidance and this reflection. I set up GitHub and Render, applied later changes, ran the tests and tested the live app.
 2. **A suggestion that improved the work:** a partial unique index so the database blocks double bookings, where a code check alone could let two simultaneous requests pass. My prompt was general: I uploaded the assessment and asked for help passing it.
+3. **Something incomplete, and the fix:** while testing live, I saw the 409 response marked "Undocumented". I fixed it by applying Claude's change, which declares the 404 and 409 responses on the appointments router.
+4. **Two decisions made without AI:** (a) The clinic opens on weekends and holidays, because patients may need care on any day. (b) Cancellations need 10 minutes notice, so the clinic knows before the slot starts. Claude helped implement both.
 3. **Something incomplete, and the fix:** while testing live, I saw the 409 response marked "Undocumented". I fixed it by applying Claude's change, which declares the 404 and 409 responses on the appointments router. No test checks the 1-hour notice boundary
 4. **Two decisions made without AI:** (a) The clinic opens on weekends and holidays, because patients may need care on any day. (b) Cancellations need 10 minutes notice, so the clinic knows before the slot starts. Claude helped implement both.
 1. **What AI was used for:** I used Claude across all four sections: design, code, tests, pipeline, deployment guidance, it did most of the drafting. I set up GitHub and Render, added the deploy secret, applied later changes, ran the tests and tested the live app.
