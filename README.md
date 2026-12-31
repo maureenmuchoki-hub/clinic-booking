@@ -45,7 +45,7 @@ uvicorn app.main:app --reload
 ```
 Open http://127.0.0.1:8000/docs
 
-## 3. CI/CD
+## 3. DEPLOYMENT & CI/CD
 1. The app and PostgreSQL database run on Render.
 2. GitHub Actions runs the tests against PostgreSQL on every pull request.
 3. Merging into `main` runs the tests again and, if they pass, calls the Render deploy hook.
