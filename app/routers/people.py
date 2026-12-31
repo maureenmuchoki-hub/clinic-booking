@@ -32,7 +32,8 @@ def availability(doctor_id: int, date: date, db: Session = Depends(get_db)):
     return {"doctor_id": doctor_id, "date": date, "available_slots": free}
 
 
-@router.post("/patients", status_code=201, response_model=PatientOut)
+@router.post("/patients", status_code=201, response_model=PatientOut,
+             responses={409: {"description": "Phone number already registered"}})  # NEW
 def create_patient(body: PatientIn, db: Session = Depends(get_db)):
     patient = Patient(**body.model_dump())
     db.add(patient)
