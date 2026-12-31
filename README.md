@@ -54,7 +54,7 @@ Open http://127.0.0.1:8000/docs
 
 ## 4. AI reflection
 
-1. **What AI was used for:** I used Claude across all four sections: design, code, tests, pipeline, deployment guidance and this reflection. I set up GitHub and Render, applied later changes, ran the tests and tested the live app.
-2. **A suggestion that improved the work:** a partial unique index so the database blocks double bookings, where a code check alone could let two simultaneous requests pass. My prompt was general: I uploaded the assessment and asked for help passing it.
-3. **Something incomplete, and the fix:** while testing live, I saw the 409 response marked "Undocumented". I fixed it by applying Claude's change, which declares the 404 and 409 responses on the appointments router.
+1. **What AI was used for:** I used Claude across all four sections. It suggested the tools, generated the first version of the design, code, tests, pipeline, and guided deployment. It did most of the drafting. I chose to adopt those suggestions, set up GitHub and Render, added the deploy secret, suggested, applied & tested the lunch break, and tested the booking flow on the live app. Claude also drafted my first README.md design which I later edited.
+2. **A suggestion that improved the work:** a partial unique index so the database blocks double bookings, where a code check alone could let two simultaneous requests pass. My prompt was general: I uploaded the assessment PDF and asked Claude to recommend what’s best for this project and go for the best suggestions/options.
+3. **Something incomplete, and the fix:** while testing live, I saw the 409 response marked "Undocumented". I fixed it by applying change, which declares the 404 and 409 responses on the appointments router.
 4. **Two decisions made without AI:** (a) The clinic opens on weekends and holidays, because patients may need care on any day. (b) Cancellations need 10 minutes notice, so the clinic knows before the slot starts. Claude helped implement both.
